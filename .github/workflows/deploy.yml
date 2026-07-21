@@ -31,6 +31,16 @@ jobs:
           remote_host: ${{ secrets.REMOTE_HOST }}
           remote_user: ${{ secrets.REMOTE_USER }}
           remote_key: ${{ secrets.REMOTE_PRIVATE_KEY }}
+      - name: Install dependencies and Restart pm2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.REMOTE_HOST }}
+          username: ${{ secrets.REMOTE_USER }}
+          key: ${{ secrets.REMOTE_PRIVATE_KEY }}
+          script: | 
+            cd /root/projects/rafi_backend
+            npm ci
+            pm2 restart rafi_backend
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
