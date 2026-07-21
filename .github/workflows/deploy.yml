@@ -37,12 +37,12 @@ jobs:
           host: ${{ secrets.REMOTE_HOST }}
           username: ${{ secrets.REMOTE_USER }}
           key: ${{ secrets.REMOTE_PRIVATE_KEY }}
-          script: | 
-            cd /root/projects/rafi_backend
-            pwd
-            ls -la
-#            npm ci
-#            pm2 restart rafi_backend
+          script: |
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            cd /path/to/backend
+            npm ci
+            pm2 restart backend
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
