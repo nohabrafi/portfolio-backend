@@ -46,7 +46,7 @@ fastify.get('/api/commits', async (request, reply) => {
     // cache = { data: simplified, fetchedAt: Date.now() };
     // reply.send(simplified);
 
-    return {seems: 'to be working'}
+    return {seems: 'to be working yay'}
 });
 
 
