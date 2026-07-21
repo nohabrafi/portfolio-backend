@@ -40,9 +40,9 @@ jobs:
           script: |
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            cd /path/to/backend
+            cd /root/projects/rafi_backend
             npm ci
-            pm2 restart backend
+            pm2 restart rafi_backend
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
