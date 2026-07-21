@@ -7,7 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "deploy": "rsync -avz --progress --stats dist/ portfolio-vps:/root/projects/rafi_backend"
+    "deploy": "rsync -avz --progress --stats dist/ package.json package-lock.json portfolio-vps:/root/projects/rafi_backend"
   },
   "author": "",
   "license": "ISC",
