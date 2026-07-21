@@ -1,7 +1,7 @@
 {
   "name": "rafi_backend",
   "version": "1.0.0",
-  "description": "rafi's backend for many different projects, like the portfolio page. Use this if a full backend would be overkill."
+  "description": "rafi's backend for many different projects, like the portfolio page. Use this if a full backend would be overkill.",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
