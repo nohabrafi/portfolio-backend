@@ -15,7 +15,6 @@
     // "types": ["node"],
     // and npm install -D @types/node
 
-    "moduleResolution": "Node",
     "esModuleInterop": true,
 
     // Other Outputs
