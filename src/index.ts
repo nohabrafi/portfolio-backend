@@ -26,13 +26,14 @@ const fastify = Fastify({
 });
 
 
-fastify.get('/', async (request, reply) => {
-    return {hello: 'world'}
-});
-
-fastify.get('/api/commits', async (request, reply) => {
+fastify.get('/commits', async (request: any, reply: any) => {
 
     const commits = await listCommits();
+
+    fastify.log.info({
+        [request.raw.rawHeaders[0]]: request.raw.rawHeaders[1],
+        [request.raw.rawHeaders[6]]: request.raw.rawHeaders[7]
+    });
 
     reply.send(commits);
 });
@@ -41,7 +42,7 @@ fastify.get('/api/commits', async (request, reply) => {
 const start = async () => {
     try {
         await fastify.register(cors, {
-            origin: 'https://rafiscodeforge.dev', // only your frontend, not the whole internet
+            origin: ['https://rafiscodeforge.dev', 'http://localhost:3000']
         });
         await fastify.listen({port: 3002});
     } catch (e) {

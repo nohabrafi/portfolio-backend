@@ -1,20 +1,48 @@
 import {Octokit} from "octokit";
+import {sleep} from './utils.js'
 
-const GITHUB_TOKEN = process.env.GITHUB_ACCESS_TOKEN;
-
-const REPOS = {
-    owner: 'nohabrafi',
-    rafi_backend: 'rafi_backend',
-    portfolio: 'portfolio'
-}
 
 const octokit = new Octokit({
-    auth: GITHUB_TOKEN
+    auth: process.env.GITHUB_ACCESS_TOKEN
 });
 
-// simple in-memory cache — avoids hammering GitHub on every page load
-let cache: { data: unknown; fetchedAt: number } | null = null;
+const REPO_OWNER = 'nohabrafi';
+const REPOS = ['rafi_backend', 'portfolio'];
 const CACHE_TTL = 1000 * 60 * 5; // 5 minutes
+
+type Cache = {
+    fetchedAt: number
+    data: {
+        [key: string]: Object[]
+    }
+}
+
+
+// const cacche = {
+//     fetchedAt: 'asd',
+//     data: {
+//         portfolio: [
+//             {
+//                 commit: 1
+//             },
+//             {
+//                 commit: 2
+//             }
+//         ],
+//         rafi_backend: [
+//             {
+//                 commit: 1
+//             },
+//             {
+//                 commit: 2
+//             }
+//         ]
+//     }
+// }
+//
+
+// simple in-memory cache — avoids hammering GitHub on every page load
+let cache: Cache = {data: {}, fetchedAt: 0};
 
 export async function listCommits() {
 
@@ -22,28 +50,36 @@ export async function listCommits() {
         return cache.data;
     }
 
-    const response = await octokit.request(`GET /repos/${REPOS.owner}/${REPOS.portfolio}/commits`, {
-        owner: REPOS.owner,
-        repo: REPOS.portfolio,
-        headers: {
-            'X-GitHub-Api-Version': '2026-03-10',
-            'accept': 'application/vnd.github+json'
-        }
-    });
+    for (const repo of REPOS) {
 
-    const commits = await response.data;
+        await sleep(1000); // to avoid getting rate limited
 
-    const simplified = commits.map((c: any) => ({
-        sha: c.sha.slice(0, 7),
-        message: c.commit.message.split('\n')[0], // first line only
-        author: c.commit.author.name,
-        date: c.commit.author.date,
-        url: c.html_url,
-    }));
+        const response = await octokit.request(`GET /repos/${REPO_OWNER}/${repo}/commits`, {
+            owner: REPO_OWNER,
+            repo: repo,
+            headers: {
+                'X-GitHub-Api-Version': '2026-03-10',
+                'accept': 'application/vnd.github+json'
+            }
+        });
 
-    cache = {data: simplified, fetchedAt: Date.now()};
+        const commits = await response.data;
 
-    return simplified;
+        const simplified = commits.map((c: any) => ({
+            sha: c.sha.slice(0, 7),
+            message: c.commit.message.split('\n')[0], // first line only
+            author: c.commit.author.name,
+            date: c.commit.author.date,
+            url: c.html_url,
+        }));
+
+        cache.data[repo] = simplified;
+
+    }
+
+    cache.fetchedAt = Date.now();
+
+    return cache?.data ?? [];
 }
 
 
