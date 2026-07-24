@@ -63,14 +63,14 @@ export async function listCommits() {
             }
         });
 
-        const commits = await response.data;
-
-        const simplified = commits.map((c: any) => ({
+        const simplified = response.data.map((c: any) => ({
             sha: c.sha.slice(0, 7),
             message: c.commit.message.split('\n')[0], // first line only
             author: c.commit.author.name,
             date: c.commit.author.date,
             url: c.html_url,
+            avatarUrl: c.author?.avatar_url ?? null,
+            username: c.author?.login ?? null
         }));
 
         cache.data[repo] = simplified;
