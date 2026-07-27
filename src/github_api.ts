@@ -17,30 +17,6 @@ type Cache = {
     }
 }
 
-
-// const cacche = {
-//     fetchedAt: 'asd',
-//     data: {
-//         portfolio: [
-//             {
-//                 commit: 1
-//             },
-//             {
-//                 commit: 2
-//             }
-//         ],
-//         rafi_backend: [
-//             {
-//                 commit: 1
-//             },
-//             {
-//                 commit: 2
-//             }
-//         ]
-//     }
-// }
-//
-
 // simple in-memory cache — avoids hammering GitHub on every page load
 let cache: Cache = {data: {}, fetchedAt: 0};
 
