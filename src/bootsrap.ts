@@ -48,7 +48,8 @@ async function bootsrapCommits() {
                 commit_date: commit.author.date,
                 url: c.html_url,
                 avatar_url: author?.avatar_url ?? null,
-                repo
+                repo,
+                username: author?.username ?? null
             }
 
         });

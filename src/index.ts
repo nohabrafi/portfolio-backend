@@ -35,7 +35,7 @@ fastify.get('/commits', async (request: any, reply: any) => {
         return cache.data;
     }
 
-    const rows = await query('select * from commits order by commit_date, repo desc');
+    const rows = await query('select * from commits order by commit_date desc');
 
     const grouped = rows.reduce<Record<string, unknown[]>>((acc, row) => {
 
@@ -52,7 +52,7 @@ fastify.get('/commits', async (request: any, reply: any) => {
             date: commit.commit_date,
             url: commit.url,
             avatarUrl: commit.avatar_url ?? null,
-            username: commit.username ?? null // todo: add this to the db entry
+            username: commit.username ?? null
         });
 
         return acc;
