@@ -3,7 +3,6 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import {envToLogger} from './utils.js'
 import {queryOne, query, insertMany} from './db.js'
-import {listCommits} from "./github_api.js";
 
 const NODE_ENV: string = process.env.NODE_ENV ?? 'development';
 
@@ -31,8 +30,6 @@ const CACHE_TTL = 1000 * 60 * 5; // 5 minutes
 let cache: { data: Record<string, unknown[]>, fetchedAt: number } | null = null;
 
 fastify.get('/commits', async (request: any, reply: any) => {
-
-    // const commits = await listCommits(); // ------> todo: not needed anymore because we get the info in webhooks. ACTUALLY make a bootstrap script out of this so that it can be run explicitly once to populate the db
 
     if (cache && Date.now() - cache.fetchedAt < CACHE_TTL) {
         return cache.data;
