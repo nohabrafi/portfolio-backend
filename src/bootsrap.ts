@@ -1,8 +1,17 @@
 import 'dotenv/config';
 // @ts-ignore
-import {sleep} from './utils.ts'
-import {Octokit} from "octokit";
-import {Pool} from "pg";
+import { sleep } from './utils.ts'
+import { Octokit } from "octokit";
+import { Pool } from "pg";
+
+/*
+* How to use
+*
+* - if personal access token is expired -> renew it first (Fine-grained personal access token with "Contents" premission on the selected repos (in this case portfolio and rafi_backend))
+* - start ssh connection with localforward to vps db
+* - node src/bootsrap.ts
+*
+* */
 
 const octokit = new Octokit({
     auth: process.env.GITHUB_ACCESS_TOKEN
@@ -28,18 +37,29 @@ async function bootsrapCommits() {
 
         await sleep(1000); // to avoid getting rate limited
 
-        const response = await octokit.request(`GET /repos/${REPO_OWNER}/${repo}/commits`, {
+        // const response = await octokit.request(`GET /repos/${REPO_OWNER}/${repo}/commits`, {
+        //     owner: REPO_OWNER,
+        //     repo: repo,
+        //     headers: {
+        //         'X-GitHub-Api-Version': '2026-03-10',
+        //         'accept': 'application/vnd.github+json'
+        //     }
+        // });
+
+
+        const response = await octokit.paginate(octokit.rest.repos.listCommits, {
             owner: REPO_OWNER,
-            repo: repo,
+            repo,
+            per_page: 100,
             headers: {
                 'X-GitHub-Api-Version': '2026-03-10',
                 'accept': 'application/vnd.github+json'
             }
         });
 
-        const values = response.data.map((c: any) => {
+        const values = response.map((c: any) => {
 
-            const {sha, author, commit} = c;
+            const { sha, author, commit } = c;
 
             return {
                 sha,
@@ -54,7 +74,7 @@ async function bootsrapCommits() {
 
         });
 
-        const columns = Object.keys(values[0]);
+        const columns = ['sha', 'message', 'author_name', 'commit_date', 'url', 'avatar_url', 'repo', 'username'];
 
         // this is a coordinate-to-index conversion — a pattern that shows up constantly in programming whenever you map a 2D grid onto a flat array
         // builds: ($1, $2, $3), ($4, $5, $6), ($7, $8, $9)
