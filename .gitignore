@@ -2,5 +2,3 @@ dist
 node_modules
 .idea
 .env
-github_api_commit_response.json
-github_push_webhook.json

@@ -2,7 +2,7 @@ import 'dotenv/config';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import {envToLogger} from './utils.js'
-import {queryOne, query, insertMany} from './db.js'
+import {queryOne, query} from './db.js'
 
 const NODE_ENV: string = process.env.NODE_ENV ?? 'development';
 
@@ -11,15 +11,6 @@ const fastify = Fastify({
 });
 
 fastify.setErrorHandler((error, request, reply) => {
-    // todo: so later maybe add custom error handlers here
-
-    // pg errors have a 'code' property with the Postgres error code
-    // if (error.code === '23505') { // unique violation
-    //     return reply.status(409).send({ error: 'Conflict' });
-    // }
-    // if (error.code === '23503') { // foreign key violation
-    //     return reply.status(400).send({ error: 'Invalid reference' });
-    // }
 
     // log unexpected errors
     fastify.log.error(error);
@@ -62,8 +53,8 @@ fastify.get('/commits', async (request: any, reply: any) => {
     cache = {data: grouped, fetchedAt: Date.now()};
 
     fastify.log.info({
-        [request.raw.rawHeaders[0]]: request.raw.rawHeaders[1],
-        [request.raw.rawHeaders[6]]: request.raw.rawHeaders[7]
+        [request.raw?.rawHeaders[0]]: request.raw?.rawHeaders[1],
+        [request.raw?.rawHeaders[6]]: request.raw?.rawHeaders[7]
     });
 
     reply.send(grouped);

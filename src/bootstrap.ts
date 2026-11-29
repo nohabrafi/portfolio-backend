@@ -1,17 +1,9 @@
 import 'dotenv/config';
 // @ts-ignore
-import { sleep } from './utils.ts'
+import { placeholderBuilder, sleep } from './utils.ts'
 import { Octokit } from "octokit";
 import { Pool } from "pg";
 
-/*
-* How to use
-*
-* - if personal access token is expired -> renew it first (Fine-grained personal access token with "Contents" premission on the selected repos (in this case portfolio and rafi_backend))
-* - start ssh connection with localforward to vps db
-* - node src/bootsrap.ts
-*
-* */
 
 const octokit = new Octokit({
     auth: process.env.GITHUB_ACCESS_TOKEN
@@ -31,21 +23,11 @@ pool.on('error', (error) => {
 const REPO_OWNER = 'nohabrafi';
 const REPOS = ['rafi_backend', 'portfolio'];
 
-async function bootsrapCommits() {
+async function bootstrapCommits() {
 
     for (const repo of REPOS) {
 
-        await sleep(1000); // to avoid getting rate limited
-
-        // const response = await octokit.request(`GET /repos/${REPO_OWNER}/${repo}/commits`, {
-        //     owner: REPO_OWNER,
-        //     repo: repo,
-        //     headers: {
-        //         'X-GitHub-Api-Version': '2026-03-10',
-        //         'accept': 'application/vnd.github+json'
-        //     }
-        // });
-
+        await sleep(1000); // to avoid rate limiting
 
         const response = await octokit.paginate(octokit.rest.repos.listCommits, {
             owner: REPO_OWNER,
@@ -76,14 +58,7 @@ async function bootsrapCommits() {
 
         const columns = ['sha', 'message', 'author_name', 'commit_date', 'url', 'avatar_url', 'repo', 'username'];
 
-        // this is a coordinate-to-index conversion — a pattern that shows up constantly in programming whenever you map a 2D grid onto a flat array
-        // builds: ($1, $2, $3), ($4, $5, $6), ($7, $8, $9)
-        const placeholders = values.map((_: any, rowIndex: any) => {
-            const rowArray = columns.map((_, colIndex) => `$${rowIndex * columns.length + colIndex + 1}`);
-            const comaSeparatedRow = rowArray.join(', ');
-            return `(${comaSeparatedRow})`;
-
-        }).join(', ');
+        const placeholders = placeholderBuilder({ rows: values, columns });
 
         const valuesFlat = values.flatMap((row: any) => columns.map(column => row[column]));
 
@@ -97,7 +72,7 @@ async function bootsrapCommits() {
 }
 
 
-bootsrapCommits().catch((e) => {
+bootstrapCommits().catch((e) => {
     console.error(e);
     process.exit(1);
 });
