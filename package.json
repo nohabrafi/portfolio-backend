@@ -1,20 +1,20 @@
 {
-  "name": "rafi_backend",
+  "name": "portfolio-backend",
   "version": "1.1.2",
-  "description": "rafi's backend for many different projects, like the portfolio page. Use this if a full backend would be overkill.",
-  "main": "index.js",
+  "description": "",
+  "main": "dist/index.js",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "deploy": "rsync -avz --progress --stats dist/ package.json package-lock.json portfolio-vps:/root/projects/rafi_backend"
+    "deploy": "npm run build && rsync -avz --progress --stats dist/ package.json package-lock.json portfolio-vps:/root/projects/rafi_backend && npm run restart",
+    "restart": "ssh portfolio-vps 'source ~/.nvm/nvm.sh && cd /root/projects/rafi_backend && npm ci && pm2 restart rafi_backend'"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@fastify/cors": "^11.3.0",
-    "@types/pg": "^8.20.0",
     "dotenv": "^17.4.2",
     "fastify": "^5.10.0",
     "octokit": "^5.0.5",
@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.23.1",
     "typescript": "^7.0.2"
   }

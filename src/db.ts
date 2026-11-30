@@ -33,11 +33,6 @@ export async function queryOne<T = any>(
     return result.rows[0] ?? null;
 }
 
-export async function connect() {
-    const client = await pool.connect();
-    return client;
-}
-
 export async function insertMany<T extends Record<string, unknown>>(
     table: string,
     columns: string[],
@@ -52,6 +47,5 @@ export async function insertMany<T extends Record<string, unknown>>(
 
     await query(sql, values);
 }
-
 
 export default pool;

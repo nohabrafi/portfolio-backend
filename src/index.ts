@@ -1,8 +1,8 @@
 import 'dotenv/config';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
-import {envToLogger} from './utils.js'
-import {queryOne, query} from './db.js'
+import { envToLogger } from './utils.js'
+import { queryOne, query } from './db.js'
 
 const NODE_ENV: string = process.env.NODE_ENV ?? 'development';
 
@@ -10,27 +10,29 @@ const fastify = Fastify({
     logger: envToLogger[NODE_ENV] ?? true
 });
 
+// don't leak internal error messages to clients
 fastify.setErrorHandler((error, request, reply) => {
-
-    // log unexpected errors
+    if (error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number' && error.statusCode < 500) {
+        return reply.status(error.statusCode).send({ error: error.message });
+    }
     fastify.log.error(error);
-    reply.status(500).send({error: 'Internal server error'});
+    return reply.status(500).send({ error: 'Internal server error' });
 });
 
 const CACHE_TTL = 1000 * 60 * 5; // 5 minutes
 let cache: { data: Record<string, unknown[]>, fetchedAt: number } | null = null;
 
-fastify.get('/commits', async (request: any, reply: any) => {
+fastify.get('/commits', async (request, reply) => {
 
     if (cache && Date.now() - cache.fetchedAt < CACHE_TTL) {
-        return cache.data;
+        return reply.send(cache.data);
     }
 
     const rows = await query('select * from commits order by commit_date desc');
 
     const grouped = rows.reduce<Record<string, unknown[]>>((acc, row) => {
 
-        const {repo, ...commit} = row;
+        const { repo, ...commit } = row;
 
         if (!acc[repo]) {
             acc[repo] = [];
@@ -49,27 +51,20 @@ fastify.get('/commits', async (request: any, reply: any) => {
         return acc;
     }, {});
 
+    cache = { data: grouped, fetchedAt: Date.now() };
 
-    cache = {data: grouped, fetchedAt: Date.now()};
-
-    fastify.log.info({
-        [request.raw?.rawHeaders[0]]: request.raw?.rawHeaders[1],
-        [request.raw?.rawHeaders[6]]: request.raw?.rawHeaders[7]
-    });
-
-    reply.send(grouped);
+    return reply.send(grouped);
 });
 
-
 async function start() {
-    //     test DB connection first
+    // test DB connection first
     await queryOne('SELECT 1');
     fastify.log.info('DB connection verified');
 
     await fastify.register(cors, {
         origin: ['https://rafiscodeforge.dev', 'http://localhost:3002', 'http://localhost:3000']
     });
-    await fastify.listen({port: 3002});
+    await fastify.listen({ port: 3002 });
 }
 
 start().catch((error) => {

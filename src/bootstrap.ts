@@ -1,27 +1,14 @@
 import 'dotenv/config';
-// @ts-ignore
-import { placeholderBuilder, sleep } from './utils.ts'
+import { sleep } from './utils.js';
 import { Octokit } from "octokit";
-import { Pool } from "pg";
-
+import { insertMany } from "./db.js";
 
 const octokit = new Octokit({
     auth: process.env.GITHUB_ACCESS_TOKEN
 });
 
-const connectionString = process.env.DATABASE_URL;
-
-const pool = new Pool({
-    connectionString
-});
-
-pool.on('error', (error) => {
-    console.error('Unexpected DB pool error', error);
-    process.exit(1);
-});
-
 const REPO_OWNER = 'nohabrafi';
-const REPOS = ['rafi_backend', 'portfolio'];
+const REPOS = ['portfolio-backend', 'portfolio-frontend'];
 
 async function bootstrapCommits() {
 
@@ -51,26 +38,18 @@ async function bootstrapCommits() {
                 url: c.html_url,
                 avatar_url: author?.avatar_url ?? null,
                 repo,
-                username: author?.username ?? null
+                username: author?.login ?? null
             }
-
         });
 
         const columns = ['sha', 'message', 'author_name', 'commit_date', 'url', 'avatar_url', 'repo', 'username'];
 
-        const placeholders = placeholderBuilder({ rows: values, columns });
-
-        const valuesFlat = values.flatMap((row: any) => columns.map(column => row[column]));
-
-        const sql = `INSERT INTO commits (${columns.join(', ')}) VALUES ${placeholders} ON CONFLICT (sha) DO NOTHING`;
-
-        await pool.query(sql, valuesFlat)
+        await insertMany('commits', columns, values);
     }
 
     console.log('Database filled with commits.');
     process.exit(0);
 }
-
 
 bootstrapCommits().catch((e) => {
     console.error(e);
