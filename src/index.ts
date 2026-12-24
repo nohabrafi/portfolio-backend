@@ -56,6 +56,12 @@ fastify.get('/commits', async (request, reply) => {
     return reply.send(grouped);
 });
 
+fastify.get('/health/live', async (_req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    return { status: 'ok' };
+})
+
+
 async function start() {
     // test DB connection first
     await queryOne('SELECT 1');
