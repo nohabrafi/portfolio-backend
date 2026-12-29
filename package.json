@@ -7,9 +7,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js",
-    "deploy": "npm run build && rsync -avz --progress --stats dist/ package.json package-lock.json portfolio-vps:/root/projects/rafi_backend && npm run restart",
-    "restart": "ssh portfolio-vps 'source ~/.nvm/nvm.sh && cd /root/projects/rafi_backend && npm ci && pm2 restart rafi_backend'"
+    "start": "node dist/index.js"
   },
   "author": "",
   "license": "MIT",

@@ -19,31 +19,31 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Install Dependencies
+      - name: Install dependencies
         run: npm ci
-      - name: Type Check and Build
+      - name: Type check and build
         run: npm run build
+      - name: Remove dev dependencies
+        run: npm prune --omit=dev
       - name: Deploy
         uses: burnett01/rsync-deployments@v9
         with:
-          switches: -avzr --progress --stats
-          path: dist/ package.json package-lock.json
-          remote_path: ${{ secrets.REMOTE_PATH }}
+          switches: -rlptz --delete --chmod=D2750,F640
+          path: dist/ node_modules package.json package-lock.json
+          remote_path: /srv/portfolio-backend/
           remote_host: ${{ secrets.REMOTE_HOST }}
           remote_user: ${{ secrets.REMOTE_USER }}
           remote_key: ${{ secrets.REMOTE_PRIVATE_KEY }}
-      - name: Install dependencies and restart pm2
+      - name: Restart service
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.REMOTE_HOST }}
           username: ${{ secrets.REMOTE_USER }}
           key: ${{ secrets.REMOTE_PRIVATE_KEY }}
           script: |
-            export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            cd ${{ secrets.REMOTE_PATH }}
-            npm ci
-            pm2 restart rafi_backend
+            sudo -n /usr/bin/systemctl restart portfolio-backend.service
+            sleep 3
+            systemctl is-active --quiet portfolio-backend.service
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
