@@ -25,11 +25,17 @@ jobs:
         run: npm run build
       - name: Remove dev dependencies
         run: npm prune --omit=dev
+      - name: Assemble release
+        run: |
+          mkdir release
+          cp -a dist/. release/
+          cp -a node_modules package.json package-lock.json release/
+          test -f release/index.js
       - name: Deploy
         uses: burnett01/rsync-deployments@v9
         with:
           switches: -rlptz --delete --chmod=D2750,F640
-          path: dist/ node_modules package.json package-lock.json
+          path: release/
           remote_path: /srv/portfolio-backend/
           remote_host: ${{ secrets.REMOTE_HOST }}
           remote_user: ${{ secrets.REMOTE_USER }}
